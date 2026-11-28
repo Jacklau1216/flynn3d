@@ -120,7 +120,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
         mujoco.mjv_defaultOption(self._view_opt)
         self._view_cam.distance = 18.0
         self._view_cam.lookat[:] = [0, 0, 1.5]
-        self._view_cam.elevation = -35
+        self._view_cam.elevation = -45
         self._view_cam.azimuth = 90
 
         self.path_to_draw = None

@@ -1,6 +1,6 @@
 .venv/
 checkpoints/*
-*/__pycache__/*
+**/__pycache__/*
 eval_data/*
 connectomes/*
 .vscode/

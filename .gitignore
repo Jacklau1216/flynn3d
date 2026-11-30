@@ -1,6 +1,10 @@
 .venv/
 checkpoints/*
+checkpoints_3d/*
 **/__pycache__/*
 eval_data/*
 connectomes/*
 .vscode/
+eval_data_3d/*
+results/*
+loss_3d/*

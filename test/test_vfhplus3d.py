@@ -2,6 +2,9 @@ import os
 import sys
 import time
 import numpy as np
+import cv2
+
+DEBUG = True
 
 # Add repo root to sys.path so imports work regardless of working directory
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -19,8 +22,8 @@ def test_vfh_teacher_3d():
         height=256,
         n_obstacles=20,
         n_horiz_obstacles=10,
-        max_episode_steps=1000,
-        render_mode="human",
+        max_episode_steps=800,
+        render_mode='human',
         arena_half_extent=6.0,
         arena_z_min=0.3,
         arena_z_max=3.7,
@@ -101,6 +104,56 @@ def test_vfh_teacher_3d():
                 # 3. Step 3D Environment
                 obs, reward, done, trunc, info = env.step(action)
                 steps += 1
+                
+                # 4. Show Left & Right stereo camera views side-by-side
+                if DEBUG:
+                    left = obs["cam_left"]
+                    right = obs["cam_right"]
+                    if left.dtype != np.uint8:
+                        left = (np.clip(left, 0.0, 1.0) * 255).astype(np.uint8)
+                        right = (np.clip(right, 0.0, 1.0) * 255).astype(np.uint8)
+
+                    stereo = np.hstack([left, right])
+                    hud = cv2.cvtColor(stereo, cv2.COLOR_RGB2BGR)
+                    hud = cv2.resize(hud, (512, 256), interpolation=cv2.INTER_NEAREST)
+
+                    # --- 3D Wind Direction (Goal Hint) ---
+                    w = np.asarray(obs["sensors"]["wind_direction"], dtype=np.float32)
+                    wx, wy, wz = float(w[0]), float(w[1]), float(w[2])
+
+                    # A. Horizontal Compass (center-bottom): +wx = UP (forward), +wy = LEFT
+                    cx, cy, r = 256, 195, 40
+                    cv2.circle(hud, (cx, cy), r, (200, 200, 200), 1)
+                    cv2.line(hud, (cx, cy - r), (cx, cy - r + 6), (200, 200, 200), 1)  # forward tick
+                    tip_x = int(cx - wy * r)
+                    tip_y = int(cy - wx * r)
+                    cv2.arrowedLine(hud, (cx, cy), (tip_x, tip_y), (0, 255, 255), 2, tipLength=0.3)
+
+                    # B. Vertical Z Bar (right of compass): +wz = UP (green), -wz = DOWN (orange)
+                    bx, by_mid, half_h = 315, 195, 40
+                    cv2.line(hud, (bx, by_mid - half_h), (bx, by_mid + half_h), (180, 180, 180), 2)
+                    cv2.line(hud, (bx - 5, by_mid), (bx + 5, by_mid), (255, 255, 255), 1)
+                    z_end_y = int(by_mid - np.clip(wz, -1.0, 1.0) * half_h)
+                    z_color = (0, 255, 0) if wz >= 0 else (0, 140, 255)
+                    cv2.arrowedLine(hud, (bx, by_mid), (bx, z_end_y), z_color, 3, tipLength=0.35)
+                    cv2.putText(hud, "Z", (bx - 5, by_mid - half_h - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
+
+                    # C. Text Telemetry (top)
+                    cv2.putText(hud, "LEFT", (10, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                    cv2.putText(hud, "RIGHT", (266, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                    cv2.putText(
+                        hud,
+                        f"Wind: [{wx:+.2f}, {wy:+.2f}, {wz:+.2f}] | Act: [{action[0]:+.2f}, {action[1]:+.2f}, {action[2]:+.2f}]",
+                        (10, 248),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.45,
+                        (0, 255, 255),
+                        1,
+                    )
+
+                    cv2.imshow("Stereo Cameras + 3D Wind HUD", hud)
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
 
                 if done or trunc:
                     elapsed = time.time() - start_time
@@ -120,6 +173,7 @@ def test_vfh_teacher_3d():
     except KeyboardInterrupt:
         print("Interrupted by user.")
     finally:
+        cv2.destroyAllWindows()
         env.close()
 
 

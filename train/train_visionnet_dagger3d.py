@@ -45,9 +45,9 @@ AGENT = "mobilenet" # "efficientnet" or "mobilenet"
 N_DAGGER_ITERS = 4
 EPISODES_PER_ITER = 500
 TRAIN_STEPS_PER_ITER = 300
-N_ENVS = 10  # Number of concurrent environments for vectorized rollout
+N_ENVS = 5  # Number of concurrent environments for vectorized rollout
 
-BATCH_SIZE = 64
+BATCH_SIZE = 32
 GRAD_ACCUM_STEPS = 2  # Number of mini-batches to accumulate before optimizer step
 
 T_UNROLL = 40

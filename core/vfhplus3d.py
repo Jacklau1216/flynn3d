@@ -20,23 +20,24 @@ class SearchNode:
 
 
 class VFHPlusPlanner:
-    """3D VFH* (2D azimuth x elevation histogram + A* lookahead) for MuJoCoTwoCam3DEnv."""
+    """Fast 3D VFH* (2D azimuth x elevation histogram + A* lookahead) for MuJoCoTwoCam3DEnv."""
 
     def __init__(
         self,
         arena_half_extent: float,
-        z_min: float = 0.3,
-        z_max: float = 3.7,
+        z_min: float = 0.0,
+        z_max: float = 4.0,
         robot_radius: float = 0.2,
         safety_dist: float = 0.15,
         active_window: float = 3.0,
-        az_sector_angle: float = 10.0,
-        el_sector_angle: float = 10.0,
-        max_elevation_deg: float = 55.0,
+        az_sector_angle: float = 15.0,
+        el_sector_angle: float = 15.0,
+        max_elevation_deg: float = 80.0,
         u_max: float = 10.0,
-        search_depth: int = 5,
-        step_size: float = 0.6,
+        search_depth: int = 4,
+        step_size: float = 0.8,
         goal_threshold: float = 0.4,
+        max_nodes: int = 30,
     ):
         self.arena_half_extent = float(arena_half_extent)
         self.z_min = float(z_min)
@@ -67,6 +68,9 @@ class VFHPlusPlanner:
         self.primary_hist = np.zeros((self.num_el, self.num_az), dtype=np.float32)
         self.binary_hist = np.zeros((self.num_el, self.num_az), dtype=bool)
 
+        # Precompute beam sampling offsets (5 points along beam length)
+        self._beam_s_unit = np.linspace(-1.0, 1.0, 5, dtype=np.float32)
+
         # Heuristic weights
         self.mu1 = 10.0  # Target direction
         self.mu2 = 4.0   # Current heading alignment
@@ -82,6 +86,7 @@ class VFHPlusPlanner:
 
         self.search_depth = int(search_depth)
         self.step_size = float(step_size)
+        self.max_nodes = int(max_nodes)
 
     def _update_histograms(
         self,
@@ -108,35 +113,40 @@ class VFHPlusPlanner:
                 az_diff = np.abs(np.arctan2(np.sin(self.az_angles - beta), np.cos(self.az_angles - beta)))
                 self.primary_hist[:, az_diff <= enlarge] += m_val
 
-        # 2. Horizontal rotated beams (represented as overlapping spheres along the beam axis)
+        # 2. Horizontal rotated beams (5 spheres sampled along beam axis)
         if h_obstacles_pose is not None and len(h_obstacles_pose) > 0:
             hx, hy, hz = h_obstacle_half_extents
             beam_r = max(hy, hz)
             safe_r_h = self.robot_radius + self.safety_dist + beam_r
-            s_offsets = np.linspace(-hx, hx, 7, dtype=np.float32)
+            s_offsets = self._beam_s_unit * hx
+            broadphase_r = self.active_window + hx + safe_r_h
             for (ox, oy, oz, oyaw) in h_obstacles_pose:
-                if math.sqrt((ox - sx) ** 2 + (oy - sy) ** 2 + (oz - sz) ** 2) > self.active_window + hx + safe_r_h:
+                if math.sqrt((ox - sx) ** 2 + (oy - sy) ** 2 + (oz - sz) ** 2) > broadphase_r:
                     continue
                 c_y, s_y = math.cos(float(oyaw)), math.sin(float(oyaw))
                 px = float(ox) + s_offsets * c_y
                 py = float(oy) + s_offsets * s_y
-                pz = np.full_like(px, float(oz))
-                ddx, ddy, ddz = px - sx, py - sy, pz - sz
+                ddx, ddy, ddz = px - sx, py - sy, float(oz) - sz
                 dists = np.sqrt(ddx ** 2 + ddy ** 2 + ddz ** 2)
-                for d, vx, vy, vz in zip(dists, ddx, ddy, ddz):
+                for d, vx, vy in zip(dists, ddx, ddy):
                     if d > self.active_window or d < 1e-6:
                         continue
                     enlarge = np.pi / 2.0 if d < safe_r_h else math.asin(min(1.0, safe_r_h / d))
                     m_val = max(0.0, (1.0 - d / self.active_window) * self.u_max)
-                    u = np.array([vx / d, vy / d, vz / d], dtype=np.float32)
-                    dots = np.clip(np.tensordot(self._ray_dirs, u, axes=([2], [0])), -1.0, 1.0)
-                    ang = np.arccos(dots)
-                    self.primary_hist[ang <= enlarge] += m_val
+                    cos_enlarge = math.cos(enlarge)
+                    inv_d = 1.0 / d
+                    dots = (
+                        self._ray_dirs[:, :, 0] * (vx * inv_d)
+                        + self._ray_dirs[:, :, 1] * (vy * inv_d)
+                        + self._ray_dirs[:, :, 2] * (ddz * inv_d)
+                    )
+                    self.primary_hist[dots >= cos_enlarge] += m_val
 
-        # 3. Arena walls, floor, and ceiling
-        A = self.arena_half_extent - (self.robot_radius + self.safety_dist)
-        z_lo = self.z_min + (self.robot_radius + self.safety_dist)
-        z_hi = self.z_max - (self.robot_radius + self.safety_dist)
+        # 3. Arena walls, floor, and ceiling (only block within ~1 planning step, not 3.0m)
+        A = self.arena_half_extent - self.robot_radius
+        z_lo = self.z_min   # already has 0.3m clearance from floor (z=0)
+        z_hi = self.z_max   # already has 0.35m clearance from ceiling (z=4.05)
+        bound_window = max(self.step_size + 0.2, 0.8)
 
         rx = self._ray_dirs[:, :, 0]
         ry = self._ray_dirs[:, :, 1]
@@ -153,21 +163,24 @@ class VFHPlusPlanner:
                 d = (lo - pos) / comp[neg_mask]
                 dist_bound[neg_mask] = np.minimum(dist_bound[neg_mask], np.maximum(d, 0.0))
 
-        in_win = dist_bound <= self.active_window
+        in_win = dist_bound <= bound_window
         if np.any(in_win):
             self.primary_hist[in_win] += np.maximum(
-                0.0, (1.0 - dist_bound[in_win] / self.active_window) * self.u_max
+                0.0, (1.0 - dist_bound[in_win] / bound_window) * self.u_max
             )
 
     def _binary_polar_histogram(self, threshold: float = 0.0):
         self.binary_hist = self.primary_hist > threshold
 
     def _find_candidate_directions(
-        self, target_yaw: float, target_pitch: float, max_candidates: int = 8
+        self, target_yaw: float, target_pitch: float, max_candidates: int = 5
     ) -> List[Tuple[float, float]]:
         is_free = ~self.binary_hist
         if not np.any(is_free):
-            return []
+            # Fallback: pick the least-occupied directions instead of freezing
+            flat_order = np.argsort(self.primary_hist.ravel())[:max_candidates]
+            el_idxs, az_idxs = np.unravel_index(flat_order, self.primary_hist.shape)
+            return [(float(self.az_angles[a]), float(self.el_angles[e])) for e, a in zip(el_idxs, az_idxs)]
 
         free_el, free_az = np.where(is_free)
         az_cands = self.az_angles[free_az]
@@ -213,13 +226,12 @@ class VFHPlusPlanner:
         closest_node = start_node
         min_dist = float("inf")
         closed_set = set()
-        max_nodes = 250
         count = 0
 
         dist_to_goal = float(np.linalg.norm(goal_xyz - start_xyz))
         search_depth = max(1, min(self.search_depth, int(math.ceil(dist_to_goal / self.step_size))))
 
-        while open_set and count < max_nodes:
+        while open_set and count < self.max_nodes:
             count += 1
             cur = heapq.heappop(open_set)
             state_key = (round(cur.x, 1), round(cur.y, 1), round(cur.z, 1), round(cur.yaw, 1), round(cur.pitch, 1))
@@ -245,7 +257,7 @@ class VFHPlusPlanner:
             target_yaw = math.atan2(dy, dx)
             target_pitch = math.atan2(dz, max(1e-6, math.hypot(dx, dy)))
 
-            candidates = self._find_candidate_directions(target_yaw, target_pitch, max_candidates=6)
+            candidates = self._find_candidate_directions(target_yaw, target_pitch, max_candidates=4)
             for cand_yaw, cand_pitch in candidates:
                 cos_p = math.cos(cand_pitch)
                 nx = cur.x + self.step_size * cos_p * math.cos(cand_yaw)

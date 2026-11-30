@@ -63,7 +63,7 @@ from shared_config3d import configure_optimizer
 N_DAGGER_ITERS = 4
 EPISODES_PER_ITER = 500
 TRAIN_STEPS_PER_ITER = 300
-N_ENVS = 10  # Number of concurrent environments for vectorized rollout
+N_ENVS = 5  # Number of concurrent environments for vectorized rollout
 
 # Seed for env i is TRAIN_ENV_SEED_BASE + i.  run_connectome_rnn_checkpoint.py evaluates
 # on seeds 1..EVAL_EPISODES (500), so this base sits far above that range: the training
@@ -78,7 +78,7 @@ TRAIN_ENV_SEED_BASE = 100_000
 # end to end.  Independent of TRAIN_ENV_SEED_BASE, which only controls env layouts.
 TRAIN_SEED = 0
 
-BATCH_SIZE = 64
+BATCH_SIZE = 32
 GRAD_ACCUM_STEPS = 2  # Number of mini-batches to accumulate before optimizer step (BATCH_SIZE*GRAD_ACCUM_STEPS=128, matches paper)
 
 T_UNROLL = 80
@@ -1082,7 +1082,8 @@ def main():
                 plt.title("Training Losses")
                 plt.xlabel("Training Steps")
                 plt.ylabel("Loss")
-                plt.savefig(f"loss/losses_{it+1}.png")
+                os.makedirs(LOSS_DIR, exist_ok=True)
+                plt.savefig(os.path.join(LOSS_DIR, f"losses_3d_{it+1}.png"))
                 plt.close()
             mean_loss = float(np.mean(losses)) if losses else np.nan
             batches = len(losses)

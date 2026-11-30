@@ -41,7 +41,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
 
     TEXTURE_XML_BY_MODE = {
         "checker": "mujoco_model_random_obstacles_3d.xml",
-        "realistic": "mujoco_model_random_obstacles_realistic.xml",
+        "realistic": "mujoco_model_random_obstacles_3d_realistic.xml",
     }
 
     def __init__(

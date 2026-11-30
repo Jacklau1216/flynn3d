@@ -59,8 +59,13 @@ def pid_line_follower(
 
     # Forward speed (slow down when turning sharply or nearly vertical move)
     heading_err = wrap_pi(target_yaw - yaw)
-    v_fwd = 0.7 if path_xy_len > 0.1 else 0.0
-    v_fwd = float(np.clip(v_fwd * max(0.2, math.cos(heading_err)), 0.0, 1.0))
+    if path_xy_len > 0.15 and abs(heading_err) < math.radians(60):
+        # speed_cap = min(1.0, path_xy_len * 0.95)  # slows down near goal -> zero orbiting
+        speed_cap = 1.0
+        v_fwd = float(np.clip(speed_cap * math.cos(heading_err), 0.05, 1.0))
+        # print(f"v_fwd: {v_fwd:.3f}, heading_err: {math.degrees(heading_err):.1f} speed_cap: {speed_cap:.3f}, path_xy: {path_xy_len:.3f}")
+    else:
+        v_fwd = 0.1
 
     k_cte = 1.0
     cte_correction = math.atan2(k_cte * -cte, max(v_fwd, 0.1))
@@ -69,16 +74,14 @@ def pid_line_follower(
     # --- 2. Vertical (Z) Altitude Controller ---
     # Track interpolated Z along the 3D segment blended toward target_wp[2]
     lookahead_s = min(1.0, s + 0.25)
-    desired_z = (1.0 - lookahead_s) * start_xyz[2] + lookahead_s * target_wp[2]
-    z_err = float(desired_z - xyz[2])
-
-    kp_z = 1.5
+    # desired_z = (1.0 - lookahead_s) * start_xyz[2] + lookahead_s * target_wp[2]
+    desired_z = float(target_wp[2])
+    z_err = desired_z - float(xyz[2])
+    kp_z = 2.5
     kd_z = 0.15
     z_deriv = (z_err - state.z_last_error) / max(dt, 1e-6)
     state.z_last_error = z_err
-
-    v_z_cmd = kp_z * z_err + kd_z * z_deriv
-    v_z_norm = float(np.clip(v_z_cmd / max(max_v_z, 1e-6), -1.0, 1.0))
+    v_z_norm = float(np.clip((kp_z * z_err + kd_z * z_deriv) / max(max_v_z, 1e-6), -1.0, 1.0))
 
     if return_yaw_rate:
         kp_yaw = 2.0

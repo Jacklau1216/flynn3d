@@ -10,7 +10,7 @@ from models.teacher3d import pid_line_follower, PIDState
 
 
 # ----------------------------
-# Teacher: 3D VFH+ Planner + 3D Stanley/PD + 3D Recovery
+# Teacher: Fast 3D VFH+ Planner (with Path Caching) + 3D Stanley/PD + 3D Recovery
 # ----------------------------
 class PlannerAnalyticTeacher:
     def __init__(
@@ -32,6 +32,7 @@ class PlannerAnalyticTeacher:
         stuck_min_progress: float = 0.002,
         stuck_requires_forward_cmd: bool = True,
         include_collision_flag: bool = False,
+        replan_interval: int = 5,
     ):
         self.device = torch.device(device)
         self.k = int(k_nearest_obs)
@@ -39,8 +40,9 @@ class PlannerAnalyticTeacher:
         self.obstacle_disc_r = float(obstacle_cylinder_radius)
         self.z_min = float(z_min)
         self.z_max = float(z_max)
+        self.replan_interval = max(1, int(replan_interval))
 
-        # 3D VFH+ Planner
+        # Fast 3D VFH+ Planner
         self.planner = VFHPlusPlanner(
             arena_half_extent=float(arena_half_extent),
             z_min=self.z_min,
@@ -66,6 +68,7 @@ class PlannerAnalyticTeacher:
 
         self._xyz_prev = None
         self._path = None
+        self._step_counter = 0
 
     @staticmethod
     def _get_base_xyz_yaw(env) -> Tuple[np.ndarray, float]:
@@ -97,17 +100,14 @@ class PlannerAnalyticTeacher:
 
     def _choose_recovery_dirs(self, xyz: np.ndarray) -> Tuple[float, float]:
         turn_dir = -1.0 if self.contact_angle > 0 else 1.0
-
-        # Push vertically away from the 3D contact point (floor, ceiling, or horizontal beam)
         z_dir = 0.0
         if self.contact_point is not None and len(self.contact_point) >= 3:
             dz = float(self.contact_point[2] - xyz[2])
             if dz > 0.05:
-                z_dir = -0.4   # Contact above -> descend
+                z_dir = -0.4
             elif dz < -0.05:
-                z_dir = 0.4    # Contact below -> climb
+                z_dir = 0.4
             else:
-                # Side contact: gently bias toward mid-altitude
                 mid_z = 0.5 * (self.z_min + self.z_max)
                 z_dir = 0.2 if xyz[2] < mid_z else -0.2
         return turn_dir, z_dir
@@ -125,6 +125,7 @@ class PlannerAnalyticTeacher:
         self._rec_turn_dir, self._rec_z_dir = self._choose_recovery_dirs(xyz)
         self._rec_phase = "back"
         self._rec_step_count = 0
+        self._path = None  # Force replan after recovery
 
     def _step_recovery(self):
         a = self._recovery_action(self._rec_phase, self._rec_turn_dir, self._rec_z_dir)
@@ -173,6 +174,7 @@ class PlannerAnalyticTeacher:
                 qvel = env.data.qvel.copy()
                 env.place_robot(test_xyz[0], test_xyz[1], test_xyz[2], test_yaw, qpos, qvel)
                 mujoco.mj_forward(env.model, env.data)
+                self._path = None
                 return True
         return False
 
@@ -183,30 +185,42 @@ class PlannerAnalyticTeacher:
         h_obs_pose = self._get_h_obstacles_pose(env)
         dt = env.model.opt.timestep * env.frame_skip
 
-        self._path = None
-
         if self._rec_phase is not None:
             a_cmd, _ = self._step_recovery()
         else:
-            # 1. Plan 3D local path with VFH+
-            path = self.planner.plan(
-                start_xyz=xyz,
-                goal_xyz=goal,
-                obstacles_xy=obs_xy,
-                obstacle_radius=self.obstacle_disc_r,
-                current_yaw=yaw,
-                h_obstacles_pose=h_obs_pose,
-            )
-
-            if path is None or len(path) < 2:
+            xy_dist_to_goal = float(np.linalg.norm(goal[:2] - xyz[:2]))
+            if xy_dist_to_goal < 1.0:
+                # Directly climb/descend to goal (avoids VFH+ pitch clamp & circling)
+                self._path = [xyz, goal]
                 start_wp = xyz
                 wp = goal
             else:
-                start_wp = path[0]
-                wp = path[1]
-                self._path = path
+                # Replan only every replan_interval steps or when close to active waypoint
+                self._step_counter += 1
+                need_replan = (
+                    self._path is None
+                    or len(self._path) < 2
+                    or (self._step_counter % self.replan_interval == 0)
+                    or float(np.linalg.norm(self._path[1] - xyz)) < 0.35
+                )
+                if need_replan:
+                    self._path = self.planner.plan(
+                        start_xyz=xyz,
+                        goal_xyz=goal,
+                        obstacles_xy=obs_xy,
+                        obstacle_radius=self.obstacle_disc_r,
+                        current_yaw=yaw,
+                        h_obstacles_pose=h_obs_pose,
+                    )
 
-            # 2. Compute 3D action: [v_fwd, yaw_rate, v_z] in [-1, 1]
+                if self._path is None or len(self._path) < 2:
+                    start_wp = xyz
+                    wp = goal
+                else:
+                    start_wp = self._path[0]
+                    wp = self._path[1]
+
+            # Compute 3D action: [v_fwd, yaw_rate, v_z] in [-1, 1]
             a_cmd = pid_line_follower(
                 xyz=xyz,
                 yaw=yaw,
@@ -221,7 +235,8 @@ class PlannerAnalyticTeacher:
             env.path_to_draw = self._path if self._path is not None else [xyz, wp]
             env.target_to_draw = wp
 
-        # Check for new collisions to trigger 3D recovery
+        # Check for new collisions / stalls to trigger 3D recovery
+        # (Pass `xyz` too if you updated `_should_trigger_recovery(self, env, xyz)`)
         if self._should_trigger_recovery(env):
             self._start_recovery(xyz)
             a_cmd, _ = self._step_recovery()
@@ -238,6 +253,7 @@ class PlannerAnalyticTeacher:
         self._rec_phase = None
         self._rec_step_count = 0
         self._rec_z_dir = 0.0
+        self._step_counter = 0
         self.pid_state = PIDState()
         self._path = None
         if hasattr(self.planner, "prev_steering_yaw"):

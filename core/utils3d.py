@@ -271,7 +271,7 @@ def build_connectome_cell(
         pr_positions: List of photoreceptor positions
         input_splits: Dict mapping sensor names to (start, end) indices
     """
-    from models.connectome_rnn_model import LeakyConnectomeRNNCell
+    from models.connectome_rnn_model3d import LeakyConnectomeRNNCell
     print("Edge path: ", edge_path)
     rows, cols, vals, id2idx = load_edge_list(edge_path)
     N = len(id2idx)

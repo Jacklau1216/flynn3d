@@ -50,7 +50,7 @@ from shared_config3d import (
 # contact_penalty are passed as 0 there regardless.
 CTRL_PENALTY = 0.001
 TIME_PENALTY = 0.01
-PROG_SCALE = 10.0
+PROG_SCALE = 5.0
 
 
 CHECKPOINT = "checkpoints_3d/connectome_rnn_dagger_3d.pt"

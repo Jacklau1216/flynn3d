@@ -18,18 +18,18 @@ from models.teacher3d import PIDState, pid_line_follower
 def test_vfh_teacher_3d():
     print("[Test] Initializing 3D Environment...")
     env = MuJoCoTwoCam3DEnv(
-        width=256,
-        height=256,
+        width=84,
+        height=84,
         n_obstacles=20,
-        n_horiz_obstacles=10,
+        n_horiz_obstacles=20,
         max_episode_steps=800,
         render_mode='human',
-        arena_half_extent=6.0,
+        arena_half_extent=5.0,
         arena_z_min=0.3,
         arena_z_max=3.7,
         goal_radius=0.8,
         contact_penalty=0.5,
-        end_on_collision=False,
+        end_on_collision=True,
     )
 
     print("[Test] Initializing 3D VFH+ Planner & 3D Analytic Teacher...")
@@ -38,10 +38,10 @@ def test_vfh_teacher_3d():
         z_min=env.z_min,
         z_max=env.z_max,
         robot_radius=0.18,
-        safety_dist=0.15,
-        active_window=3.0,
-        search_depth=5,
-        step_size=0.6,
+        safety_dist=0.1,
+        active_window=2.0,
+        search_depth=2.0,
+        step_size=0.2,
         goal_threshold=env.goal_radius * 0.5,
     )
 

@@ -63,7 +63,7 @@ from shared_config3d import configure_optimizer
 N_DAGGER_ITERS = 4
 EPISODES_PER_ITER = 500
 TRAIN_STEPS_PER_ITER = 300
-N_ENVS = 5  # Number of concurrent environments for vectorized rollout
+N_ENVS = 1  # Number of concurrent environments for vectorized rollout
 
 # Seed for env i is TRAIN_ENV_SEED_BASE + i.  run_connectome_rnn_checkpoint.py evaluates
 # on seeds 1..EVAL_EPISODES (500), so this base sits far above that range: the training
@@ -78,19 +78,19 @@ TRAIN_ENV_SEED_BASE = 100_000
 # end to end.  Independent of TRAIN_ENV_SEED_BASE, which only controls env layouts.
 TRAIN_SEED = 0
 
-BATCH_SIZE = 32
+BATCH_SIZE = 48
 GRAD_ACCUM_STEPS = 2  # Number of mini-batches to accumulate before optimizer step (BATCH_SIZE*GRAD_ACCUM_STEPS=128, matches paper)
 
 T_UNROLL = 80
 T_BURN = 50
-LR = 3e-4
+LR = 5e-5
 
 BETA_START = 1.0 # 1.0: teacher drive, 0.0: agent drive
 BETA_END = 0.0
-BETA_DECAY = 0.5
+BETA_DECAY = 0.25
 BETA_WARMUP = 0  # Number of iterations to keep beta=1.0 at start
 
-N_HORIZ_OBSTACLES = 10
+N_HORIZ_OBSTACLES = 20
 ACTION_DIM = 3
 STEERING_LOSS_SCALE = 2.0  # Prioritize yaw_rate accuracy over velocity
 VZ_LOSS_SCALE = 2.0        # Prioritize vertical velocity accuracy
@@ -164,12 +164,12 @@ def _make_teacher():
     """Create a single PlannerAnalyticTeacher with shared settings."""
     return PlannerAnalyticTeacher(
         arena_half_extent=ARENA_HALF_EXTENT,
-        cell_size=0.1,
-        robot_radius=0.2,
+        cell_size=0.25,
+        robot_radius=0.18,
         safety_margin=0.1,
         obstacle_box_half=(0.4, 0.4),
         k_nearest_obs=5,
-        device="cpu",
+        device="cuda",
     )
 
 

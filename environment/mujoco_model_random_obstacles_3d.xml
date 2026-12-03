@@ -175,14 +175,14 @@
       <geom name="obstacle19" type="cylinder" size="0.4 2.0" pos="0 0 0" friction="8.0 0.5 0.1" material="matobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
 
-    <!-- 10 Horizontal Obstacles (floating beams: length 2.4m, width 0.3m, height 0.3m) -->
+    <!-- 20 Horizontal Obstacles (floating beams: length 2.4m, width 0.3m, height 0.3m) -->
     <body name="h_obstacle0_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
       <joint name="h_obstacle0_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle0_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle0_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle0_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle0" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle0" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle1_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -190,7 +190,7 @@
       <joint name="h_obstacle1_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle1_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle1_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle1" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle1" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle2_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -198,7 +198,7 @@
       <joint name="h_obstacle2_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle2_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle2_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle2" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle2" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle3_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -206,7 +206,7 @@
       <joint name="h_obstacle3_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle3_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle3_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle3" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle3" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle4_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -214,7 +214,7 @@
       <joint name="h_obstacle4_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle4_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle4_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle4" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle4" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle5_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -222,7 +222,7 @@
       <joint name="h_obstacle5_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle5_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle5_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle5" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle5" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle6_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -230,7 +230,7 @@
       <joint name="h_obstacle6_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle6_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle6_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle6" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle6" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle7_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -238,7 +238,7 @@
       <joint name="h_obstacle7_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle7_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle7_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle7" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle7" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle8_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -246,7 +246,7 @@
       <joint name="h_obstacle8_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle8_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle8_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle8" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle8" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
     <body name="h_obstacle9_body" pos="0 0 1.5">
       <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
@@ -254,8 +254,89 @@
       <joint name="h_obstacle9_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle9_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
       <joint name="h_obstacle9_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
-      <geom name="h_obstacle9" type="box" size="1.2 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+      <geom name="h_obstacle9" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
     </body>
+    <body name="h_obstacle10_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle10_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle10_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle10_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle10_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle10" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle11_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle11_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle11_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle11_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle11_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle11" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle12_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle12_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle12_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle12_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle12_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle12" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle13_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle13_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle13_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle13_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle13_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle13" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle14_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle14_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle14_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle14_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle14_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle14" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle15_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle15_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle15_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle15_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle15_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle15" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle16_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle16_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle16_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle16_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle16_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle16" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle17_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle17_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle17_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle17_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle17_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle17" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle18_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle18_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle18_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle18_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle18_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle18" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+    <body name="h_obstacle19_body" pos="0 0 1.5">
+      <inertial pos="0 0 0" mass="30" diaginertia="2 2 2" />
+      <joint name="h_obstacle19_x" type="slide" axis="1 0 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle19_y" type="slide" axis="0 1 0" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle19_z" type="slide" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <joint name="h_obstacle19_yaw" type="hinge" axis="0 0 1" limited="true" range="-1e-6 1e-6" />
+      <geom name="h_obstacle19" type="box" size="1.5 0.15 0.15" pos="0 0 0" friction="8.0 0.5 0.1" material="mathobs" contype="1" conaffinity="7" solref="0.001 1" solimp="0.98 0.995 0.0001" />
+    </body>
+
 
     <!-- 3D Goal Site -->
     <site name="goal_site" pos="0 0 1.5" size="0.25" rgba="0.2 0.9 0.2 0.9" />
@@ -285,9 +366,9 @@
 
   <!-- 3D Velocity Actuators: data.ctrl = [vx, vy, vz, yaw_rate] -->
   <actuator>
-    <velocity name="vx_act"  joint="base_x"   kv="20" ctrlrange="-2.0 2.0" />
-    <velocity name="vy_act"  joint="base_y"   kv="20" ctrlrange="-2.0 2.0" />
-    <velocity name="vz_act"  joint="base_z"   kv="20" ctrlrange="-1.5 1.5" />
-    <velocity name="yaw_act" joint="base_yaw" kv="10" ctrlrange="-3.0 3.0" />
+    <velocity name="vx_act"  joint="base_x"   kv="20" ctrlrange="-1.5 1.5" />
+    <velocity name="vy_act"  joint="base_y"   kv="20" ctrlrange="-1.5 1.5" />
+    <velocity name="vz_act"  joint="base_z"   kv="20" ctrlrange="-2.0 2.0" />
+    <velocity name="yaw_act" joint="base_yaw" kv="10" ctrlrange="-3.5 3.5" />
   </actuator>
 </mujoco>

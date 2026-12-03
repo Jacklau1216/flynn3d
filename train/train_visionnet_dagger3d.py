@@ -45,21 +45,21 @@ AGENT = "mobilenet" # "efficientnet" or "mobilenet"
 N_DAGGER_ITERS = 4
 EPISODES_PER_ITER = 500
 TRAIN_STEPS_PER_ITER = 300
-N_ENVS = 5  # Number of concurrent environments for vectorized rollout
+N_ENVS = 1  # Number of concurrent environments for vectorized rollout
 
-BATCH_SIZE = 32
+BATCH_SIZE = 40
 GRAD_ACCUM_STEPS = 2  # Number of mini-batches to accumulate before optimizer step
 
 T_UNROLL = 40
 T_BURN = 32
-LR = 1e-4
+LR = 5e-5
 
 BETA_START = 1.0 # 1.0: teacher drive, 0.0: agent drive
 BETA_END = 0.0
-BETA_DECAY = 0.5
+BETA_DECAY = 0.25
 BETA_WARMUP = 0  # Number of iterations to keep beta=1.0 at start
 
-N_HORIZ_OBSTACLES = 10
+N_HORIZ_OBSTACLES = 20
 ACTION_DIM = 3
 STEERING_LOSS_SCALE = 2.0  # Prioritize yaw_rate accuracy over velocity
 VZ_LOSS_SCALE = 2.0        # Prioritize vertical velocity accuracy
@@ -77,10 +77,10 @@ NOISE_DECAY = 0.2
 # -----------------------------
 # Balanced Buffer Configuration
 # -----------------------------
-RATIO_STRAIGHT = 0.25
+RATIO_STRAIGHT = 0.2
 RATIO_TURN = 0.25
 RATIO_COLLISION = 0.2
-RATIO_PRE_COLLISION = 0.2
+RATIO_PRE_COLLISION = 0.25
 RATIO_START = 0.1
 
 # Path Analysis Parameters

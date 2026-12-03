@@ -21,8 +21,8 @@ def action_3d_to_ctrl(
     action: np.ndarray,
     yaw: float,
     max_v_xy: float = 1.5,
-    max_yaw_rate: float = 2.0,
-    max_v_z: float = 1.0,
+    max_yaw_rate: float = 3.5,
+    max_v_z: float = 2,
 ) -> np.ndarray:
     """Map normalized 3D action [v_forward, yaw_rate, v_z] in [-1, 1] to [vx, vy, vz, yaw_rate]."""
     v_fwd = float(np.clip(action[0], -1.0, 1.0)) * max_v_xy
@@ -50,7 +50,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
         height=84,
         max_episode_steps=600,
         n_obstacles=20,
-        n_horiz_obstacles=10,
+        n_horiz_obstacles=20,
         goal_radius=0.8,
         goal_bonus=10.0,
         ctrl_penalty=1e-3,
@@ -61,7 +61,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
         seed=None,
         render_mode=None,
         explore_binsize=0.25,
-        time_penalty=5e-3,
+        time_penalty=1e-2,
         prog_scale=5.0,
         frame_skip=10,
         stall_threshold=0.002,
@@ -83,7 +83,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
 
         if n_obstacles > 20:
             raise ValueError(f"n_obstacles={n_obstacles} exceeds XML placeholders (20).")
-        if n_horiz_obstacles > 10:
+        if n_horiz_obstacles > 20:
             raise ValueError(f"n_horiz_obstacles={n_horiz_obstacles} exceeds XML placeholders (10).")
 
         self.n_obstacles = int(n_obstacles)
@@ -231,7 +231,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
         self.reset(seed=seed)
 
     # ---------------- Placement Helpers ----------------
-    def place_obstacles(self, qpos, min_spacing=1.5, wall_margin=0.6, max_attempts=1024, lock_eps=1e-4):
+    def place_obstacles(self, qpos, min_spacing=1.5, wall_margin=0.6, max_attempts=1024, lock_eps=5e-5):
         if not self.obstacle_ids:
             return
         lo, hi = -self.arena + wall_margin, self.arena - wall_margin
@@ -251,7 +251,7 @@ class MuJoCoTwoCam3DEnv(gym.Env):
             else:
                 raise RuntimeError("Failed to place vertical obstacles.")
 
-    def place_horizontal_obstacles(self, qpos, wall_margin=1.5, lock_eps=1e-4):
+    def place_horizontal_obstacles(self, qpos, wall_margin=1.5, lock_eps=5e-5):
         if not self.h_obstacle_ids:
             return
         lo, hi = -self.arena + wall_margin, self.arena - wall_margin
@@ -686,7 +686,7 @@ def main():
         width=256,
         height=256,
         n_obstacles=20,
-        n_horiz_obstacles=10,
+        n_horiz_obstacles=20,
         max_episode_steps=600,
         arena_half_extent=6.0,
         render_mode="human",

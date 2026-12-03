@@ -25,17 +25,17 @@ class VFHPlusPlanner:
     def __init__(
         self,
         arena_half_extent: float,
-        z_min: float = 0.0,
-        z_max: float = 4.0,
-        robot_radius: float = 0.2,
-        safety_dist: float = 0.15,
-        active_window: float = 3.0,
-        az_sector_angle: float = 15.0,
-        el_sector_angle: float = 15.0,
-        max_elevation_deg: float = 80.0,
-        u_max: float = 10.0,
-        search_depth: int = 4,
-        step_size: float = 0.8,
+        z_min: float = 0.3,
+        z_max: float = 3.7,
+        robot_radius: float = 0.18,
+        safety_dist: float = 0.1,
+        active_window: float = 2.0,
+        az_sector_angle: float = 5.0,
+        el_sector_angle: float = 5.0,
+        max_elevation_deg: float = 85.0,  # Enforced upper limit of 85.0 degrees to keep cos_el > 0
+        u_max: float = 5.0,
+        search_depth: int = 2.0,
+        step_size: float = 0.2,
         goal_threshold: float = 0.4,
         max_nodes: int = 30,
     ):
@@ -49,7 +49,7 @@ class VFHPlusPlanner:
 
         self.alpha_az = float(np.deg2rad(az_sector_angle))
         self.alpha_el = float(np.deg2rad(el_sector_angle))
-        self.max_el = float(np.deg2rad(max_elevation_deg))
+        self.max_el = float(np.deg2rad(min(max_elevation_deg, 85.0)))  # Prevent backwards-facing rays
 
         self.num_az = int(round(2 * np.pi / self.alpha_az))
         self.num_el = int(round(2 * self.max_el / self.alpha_el)) + 1
@@ -68,8 +68,8 @@ class VFHPlusPlanner:
         self.primary_hist = np.zeros((self.num_el, self.num_az), dtype=np.float32)
         self.binary_hist = np.zeros((self.num_el, self.num_az), dtype=bool)
 
-        # Precompute beam sampling offsets (5 points along beam length)
-        self._beam_s_unit = np.linspace(-1.0, 1.0, 5, dtype=np.float32)
+        # Precompute beam sampling offsets (increased to 9 points to eliminate gap-tunneling)
+        self._beam_s_unit = np.linspace(-1.0, 1.0, 9, dtype=np.float32)
 
         # Heuristic weights
         self.mu1 = 10.0  # Target direction
@@ -113,7 +113,7 @@ class VFHPlusPlanner:
                 az_diff = np.abs(np.arctan2(np.sin(self.az_angles - beta), np.cos(self.az_angles - beta)))
                 self.primary_hist[:, az_diff <= enlarge] += m_val
 
-        # 2. Horizontal rotated beams (5 spheres sampled along beam axis)
+        # 2. Horizontal rotated beams (9 spheres sampled along beam axis)
         if h_obstacles_pose is not None and len(h_obstacles_pose) > 0:
             hx, hy, hz = h_obstacle_half_extents
             beam_r = max(hy, hz)
@@ -144,8 +144,8 @@ class VFHPlusPlanner:
 
         # 3. Arena walls, floor, and ceiling (only block within ~1 planning step, not 3.0m)
         A = self.arena_half_extent - self.robot_radius
-        z_lo = self.z_min   # already has 0.3m clearance from floor (z=0)
-        z_hi = self.z_max   # already has 0.35m clearance from ceiling (z=4.05)
+        z_lo = self.z_min
+        z_hi = self.z_max
         bound_window = max(self.step_size + 0.2, 0.8)
 
         rx = self._ray_dirs[:, :, 0]
@@ -186,9 +186,13 @@ class VFHPlusPlanner:
         az_cands = self.az_angles[free_az]
         el_cands = self.el_angles[free_el]
 
+        # Calculate true 3D spherical distance (L2 instead of L1 Manhattan '+' bias)
         d_az = np.abs(np.arctan2(np.sin(az_cands - target_yaw), np.cos(az_cands - target_yaw)))
         d_el = np.abs(el_cands - target_pitch)
-        order = np.argsort(d_az + d_el)[:max_candidates]
+        
+        # Scale azimuth deviation by cosine of elevation to project onto the spherical surface properly
+        spherical_dist_sq = (d_az * np.cos(el_cands)) ** 2 + d_el ** 2
+        order = np.argsort(spherical_dist_sq)[:max_candidates]
         cands = [(float(az_cands[i]), float(el_cands[i])) for i in order]
 
         # Prioritize exact target direction if free
@@ -268,15 +272,25 @@ class VFHPlusPlanner:
                 if child_key in closed_set:
                     continue
 
-                d_target = abs(wrap_pi(cand_yaw - target_yaw)) + abs(cand_pitch - target_pitch)
-                d_curr = abs(wrap_pi(cand_yaw - cur.yaw)) + abs(cand_pitch - cur.pitch)
+                # Spherical L2 Cost Calculations to eliminate "+" cross-line movement bias
+                d_target_yaw = abs(wrap_pi(cand_yaw - target_yaw))
+                d_target_pitch = abs(cand_pitch - target_pitch)
+                d_target = math.sqrt((d_target_yaw * cos_p) ** 2 + d_target_pitch ** 2)
+
+                d_curr_yaw = abs(wrap_pi(cand_yaw - cur.yaw))
+                d_curr_pitch = abs(cand_pitch - cur.pitch)
+                d_curr = math.sqrt((d_curr_yaw * cos_p) ** 2 + d_curr_pitch ** 2)
 
                 prev_yaw = cur.parent.yaw if cur.parent else cur.yaw
                 prev_pitch = cur.parent.pitch if cur.parent else cur.pitch
-                d_prev = abs(wrap_pi(cand_yaw - prev_yaw)) + abs(cand_pitch - prev_pitch)
+                d_prev_yaw = abs(wrap_pi(cand_yaw - prev_yaw))
+                d_prev_pitch = abs(cand_pitch - prev_pitch)
+                d_prev = math.sqrt((d_prev_yaw * cos_p) ** 2 + d_prev_pitch ** 2)
 
                 if cur.depth == 0 and self.prev_path_dir is not None:
-                    d_path = abs(wrap_pi(cand_yaw - self.prev_path_dir[0])) + abs(cand_pitch - self.prev_path_dir[1])
+                    d_path_yaw = abs(wrap_pi(cand_yaw - self.prev_path_dir[0]))
+                    d_path_pitch = abs(cand_pitch - self.prev_path_dir[1])
+                    d_path = math.sqrt((d_path_yaw * cos_p) ** 2 + d_path_pitch ** 2)
                 else:
                     d_path = 0.0
 

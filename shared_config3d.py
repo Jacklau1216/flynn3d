@@ -20,7 +20,7 @@ TRAIN_RETINA = True
 # -----------------------------
 # Learning Rate
 # -----------------------------
-LR = 3e-4
+LR = 5e-5
 
 # FLYNN (real Drosophila connectome) is the default. To train/evaluate SmallWorldNet
 # instead, comment out the FLYNN line below and uncomment the SmallWorldNet line.
@@ -54,13 +54,14 @@ ENV_WIDTH = 128
 ENV_HEIGHT = 128
 MAX_EPISODE_STEPS = 600
 N_OBSTACLES = 20
-N_HORIZ_OBSTACLES = 10
+N_HORIZ_OBSTACLES = 20
 ARENA_HALF_EXTENT = 6.0   # Walls are at +/-7.0 in mujoco_model_random_obstacles_3d.xml
 ARENA_Z_MIN = 0.3
 ARENA_Z_MAX = 3.7
 ACTION_DIM = 3            # [v_forward, yaw_rate, v_z]
 WIND_DIM = 3              # [dx_rel, dy_rel, dz_rel]
-RENDER_MODE = None
+RENDER_MODE = 'human'
+# RENDER_MODE = None
 END_ON_COLLISION = False
 
 LEAK_ALPHA = 0.2

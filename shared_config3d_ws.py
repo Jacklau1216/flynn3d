@@ -20,7 +20,7 @@ TRAIN_RETINA = True
 # -----------------------------
 # Learning Rate
 # -----------------------------
-LR = 3e-4
+LR = 5e-5
 
 # FLYNN (real Drosophila connectome) is the default. To train/evaluate SmallWorldNet
 # instead, comment out the FLYNN line below and uncomment the SmallWorldNet line.

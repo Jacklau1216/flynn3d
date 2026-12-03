@@ -20,7 +20,7 @@ class PlannerAnalyticTeacher:
         z_max: float = 3.7,
         cell_size: float = 0.25,
         robot_radius: float = 0.18,
-        safety_margin: float = 0.15,
+        safety_margin: float = 0.1,
         obstacle_box_half: Tuple[float, float] = (0.4, 0.4),
         obstacle_cylinder_radius: float = 0.4,
         k_nearest_obs: int = 5,
@@ -31,7 +31,7 @@ class PlannerAnalyticTeacher:
         recovery_cooldown_steps: int = 15,
         stuck_min_progress: float = 0.002,
         stuck_requires_forward_cmd: bool = True,
-        include_collision_flag: bool = False,
+        include_collision_flag: bool = True,
         replan_interval: int = 5,
     ):
         self.device = torch.device(device)

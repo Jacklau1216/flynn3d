@@ -51,7 +51,7 @@ GRAD_ACCUM_STEPS = 2  # Number of mini-batches to accumulate before optimizer st
 
 T_UNROLL = 40
 T_BURN = 32
-LR = 1e-4
+LR = 5e-5
 
 BETA_START = 1.0 # 1.0: teacher drive, 0.0: agent drive
 BETA_END = 0.0

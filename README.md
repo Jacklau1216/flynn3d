@@ -2,6 +2,15 @@
 
 3D embodied-AI research: agents that navigate a MuJoCo 3D arena with obstacles, trained by imitation (DAgger) from an analytic teacher, and rolled out from saved checkpoints.
 
+## Credits — original paper and code
+
+This repo is based on, and most of its code is copied/adapted from, the original FLYNN work:
+
+- **Paper:** Benquan Wang and Jingdao Chen (2026). *FLYNN: Robust Neural Network for Robot Navigation using Fly Brain Topology.* arXiv:2607.00025. https://arxiv.org/abs/2607.00025
+- **Original code:** https://github.com/ben-gitdev/fly-gym — "fly-gym: FLYNN — Robust Neural Network for Robot Navigation using Fly Brain Topology", code accompanying the paper above.
+
+The original code is MIT licensed, Copyright (c) 2026 Benquan Wang. This repo extends that work to 3D (see the `*3d.py` agents, environment, and training scripts).
+
 ## What it does
 
 - **Connectome RNN agents** (`agents/connectome_rnn_agent.py`, `agents/connectome_rnn_agent3d.py`) — recurrent policies inspired by connectome / graph structure.
